@@ -9,10 +9,8 @@ vim.ui.input = require('minibuffer.builtin.ui_input')
 local history = require('minibuffer.builtin.history')
 local list = require('minibuffer.builtin.list')
 local function live_grep()
-  -- https://github.com/kantord/zeitgrep: ripgrep but sorted by git history
-  -- `cargo install zeitgrep`
   require('minibuffer.builtin.live-grep')({
-    rg_opts = { 'zg', '--column', '--color=never', '--smart-case' },
+    rg_opts = { 'rg', '--column', '--color=never', '--smart-case' },
     max_height = 12,
     debounce = false,
   })
@@ -44,17 +42,10 @@ local SelectSession = require('minibuffer.sessions.select')
 local pre_start = SelectSession.pre_start
 function SelectSession:pre_start()
   pre_start(self)
+
   -- drop side borders so cursorline covers whole line
   vim.api.nvim_win_set_config(self._display.win, { border = { '', '', '', '', '', ' ', '', '' } })
-  -- autopairs would add a closing quote or bracket to the query
   vim.b[self._entry.buf].blink_pairs = false
-end
-
--- the prompts are a single line, so drop pasted line breaks (e.g. the one after a copied path)
-local paste = vim.paste
-vim.paste = function(lines, phase)
-  if vim.w.minibuffer == true then lines = { table.concat(lines) } end
-  return paste(lines, phase)
 end
 
 -- file icons for builtin pickers

@@ -1,4 +1,5 @@
--- onedark's "dark" accents on top of the backgrounds from vim.g.colors
+-- personal theme mixing one dark and catppuccin
+
 local colors = vim.g.colors
 local c = {
   black = colors.crust,
@@ -335,7 +336,6 @@ for color, names in pairs(kinds) do
 end
 
 vim.cmd.highlight('clear')
-vim.g.colors_name = 'tuque'
 for name, spec in pairs(hl) do
   vim.api.nvim_set_hl(0, name, type(spec) == 'string' and { link = spec } or spec)
 end

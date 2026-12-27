@@ -40,7 +40,7 @@ function M.is_project_server() return vim.startswith(vim.v.servername, servers_d
 local current_project = M.is_project_server() and server_project(vim.v.servername)
   or (vim.fn.argc() == 0 and vim.fn.getcwd() or nil)
 
--- `:connect!` exits without checking for unsaved changes
+-- connect() stops the server with `:qa!`, which skips the check for unsaved changes
 local function has_unsaved_changes()
   for _, buf in ipairs(vim.fn.getbufinfo({ bufmodified = 1 })) do
     if vim.list_contains({ '', 'acwrite' }, vim.bo[buf.bufnr].buftype) then
@@ -62,6 +62,18 @@ local function write_recent_projects(project_folder)
   local recency = vim.tbl_filter(function(entry) return entry ~= project_folder end, read_recent_projects())
   table.insert(recency, 1, project_folder)
   vim.fn.writefile(vim.list_slice(recency, 1, 50), recency_path)
+end
+
+-- `:connect` stops the current server when it's the last UI, so do what it does without
+-- stopping it: send the UI a "connect" event, then detach it
+local function connect(sock, stop_current)
+  local uis = vim.api.nvim_list_uis()
+  -- other UIs keep the server running anyway
+  if #uis ~= 1 then return vim.cmd('connect ' .. vim.fn.fnameescape(sock)) end
+
+  vim.rpcnotify(uis[1].chan, 'redraw', { 'connect', { sock } })
+  vim.cmd.detach()
+  if stop_current then vim.cmd('qa!') end
 end
 
 --- @param project_folder string
@@ -89,7 +101,7 @@ local function open_project(project_folder, stop_current)
       return vim.notify('Failed to start nvim server for ' .. project_folder, vim.log.levels.ERROR)
     end
   end
-  vim.cmd((stop_current and 'connect! ' or 'connect ') .. vim.fn.fnameescape(sock))
+  connect(sock, stop_current)
 end
 
 -- the most recently used project with a running server, falling back to the home server

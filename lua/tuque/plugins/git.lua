@@ -27,22 +27,3 @@ require('neogit').setup({
     commit_editor_I = { ['<c-s>'] = 'Submit' },
   },
 })
-
--- diff
-require('tuque.utils').pack_add_dev({
-  'https://github.com/saghen/blink.lib',
-  'https://github.com/saghen/blink.diff',
-})
-
-require('blink.diff').setup({})
-require('blink.diff.integrations.neogit').setup()
-
-map('n', '<leader>dl', '<cmd>BlinkDiff -- %<cr>', { desc = 'Diff current file' })
-map('n', '<leader>da', '<cmd>BlinkDiff<cr>', { desc = 'Diff all' })
-map('n', '<leader>df', function()
-  require('blink.diff.sources.git').open(
-    { untracked = true, title = { 'Changes' } },
-    nil,
-    function(view) view:pick_file() end
-  )
-end, { desc = 'Pick changed file' })

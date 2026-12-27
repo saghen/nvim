@@ -45,6 +45,7 @@ require('tuque.keymaps')
 require('tuque.buffer-history')
 require('tuque.term')
 require('tuque.theme')
+require('tuque.voice')
 
 for name in vim.fs.dir(vim.fn.stdpath('config') .. '/lua/tuque/plugins') do
   require('tuque.plugins.' .. name:gsub('%.lua$', ''))
